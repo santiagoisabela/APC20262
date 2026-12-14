@@ -1,75 +1,75 @@
-# Sistema Comparativo da PDAD 2024
+# Dados — PDAD 2024 (microdados públicos)
 
-Trabalho final de **Algoritmos e Programação de Computadores (APC) — UnB**.
-Autora: **Isabela Mundim Santiago** · Desenvolvido em dezembro de 2026.
+Fonte: **IPEDF** — Pesquisa Distrital por Amostra de Domicílios 2024,
+[pdad.ipe.df.gov.br](https://pdad.ipe.df.gov.br). Não é preciso baixar mais nada:
+estes já são os **microdados completos**.
 
-Programa em Python, com menu em texto, que compara **regiões administrativas
-(RAs) do Distrito Federal** em um tema da **PDAD 2024** e gera um **relatório em
-PDF** com gráfico de barras.
+## Arquivos
 
-## Como usar
+| Arquivo | Uma linha é… | Linhas × colunas | Só DF (`A01uf == 53`) | Peso |
+|---|---|---|---|---|
+| `moradores.csv` | uma pessoa | 69.542 × 134 | 50.643 | `peso_mor` |
+| `domicilios.csv` | uma moradia | 24.845 × 128 | 18.130 | `peso_dom` |
+| `dicionario_de_variaveis_pdada_2024_público.xlsx` | uma variável/código | abas `moradores`, `domicilios`, `anexo_1`…`anexo_11` | — | — |
 
-```
-========== Sistema Comparativo da PDAD 2024 ==========
-Tema: (nenhum)
-RAs:  (nenhuma)
--------------------------------------------------------
-1 - Selecionar tema
-2 - Selecionar regiões administrativas
-3 - Gerar relatório
-0 - Sair
-```
+**Formato dos CSVs:** separador `;`, decimal `,`, codificação UTF-8 com BOM →
+`pd.read_csv(caminho, sep=";", decimal=",", encoding="utf-8-sig", low_memory=False)`.
 
-1. **Tema:** escolha um dos 5 temas pelo número.
-2. **RAs:** digite os números separados por vírgula (`1, 25, 9`), quantas quiser
-   (mínimo 2), ou `T` para todas.
-3. **Relatório:** o PDF é salvo **na pasta de onde o programa foi executado**, por exemplo
-   `relatorio_comparativo_renda_per_capita_plano_piloto_scia_estrutural_2026-12-14.pdf`.
+**Somando os pesos (só DF):** ≈ 2,98 milhões de moradores e ≈ 1,24 milhão de domicílios.
 
-| # | Tema | Área |
+## Armadilhas
+
+1. **Goiás junto.** Os arquivos incluem 12 municípios do entorno (`A01uf == 52`,
+   códigos 5241–5252). Filtrar `A01uf == 53` antes de qualquer conta.
+2. **Sentinelas.** `99999` = não se aplica / não divulgado; `88888` = não sabe.
+   Tratar como ausente.
+3. **Renda com muitos ausentes.** `renda_domiciliar_pc_r` está preenchida em só
+   3.565 dos 18.130 domicílios do DF (o resto é `99999`); `renda_ind_r`, em
+   26.343 dos 50.643 moradores. Em algumas RAs a amostra de renda fica pequena.
+4. **Chave entre as tabelas:** `A01nficha` (único em `domicilios`).
+5. **Cidade Estrutural** aparece como **SCIA** (5325). **Área Rural** (5336) não
+   é uma RA: fica fora do menu, mas entra no valor do DF inteiro.
+
+## Variáveis mais usadas
+
+| Coluna | Tabela | Significado |
 |---|---|---|
-| 1 | Renda domiciliar per capita | Renda |
-| 2 | Moradores com plano de saúde | Saúde |
-| 3 | Adultos (25+) com ensino superior completo | Educação |
-| 4 | Trabalhadores que levam mais de 1 hora até o trabalho | Transporte |
-| 5 | Domicílios ligados à rede de esgoto | Moradia e saneamento |
+| `A01nficha` | ambas | Número da ficha (identifica o domicílio) |
+| `A01uf` | ambas | 53 = DF, 52 = Goiás |
+| `localidade` | ambas | Código da RA (tabela abaixo) |
+| `idade_calculada` | moradores | Idade |
+| `escolaridade` | moradores | 1 Sem instrução … 5 Médio completo, 6 Superior incompleto, 7 Superior completo, 8 Sem classificação |
+| `G05` | moradores | Possui plano de saúde (1 Sim, 2 Não) |
+| `I09_9` | moradores | Transporte mais usado para o trabalho (1 Ônibus, 2 Automóvel, 3 App/táxi, 4 Metrô, 5 Moto, 6 Bicicleta, 7 A pé) |
+| `I10` | moradores | Tempo até o trabalho (1 = até 15 min … 4 = até 1h; 5–9 = acima de 1h) |
+| `renda_ind_r` | moradores | Renda individual, R$ de jul/2024 |
+| `B03` | domicílios | Situação (1 Próprio quitado, 2 Próprio pagando, 3 Alugado, 4–5 Cedido) |
+| `B14` | domicílios | Ligado à rede de esgoto (1 Sim, 2 Não) |
+| `C05` | domicílios | Internet (1 Própria, 2 Compartilhada, 3 Não) |
+| `D15` | domicílios | Recebeu benefício social no último mês (1 Sim, 2 Não) |
+| `renda_domiciliar_pc_r` | domicílios | Renda domiciliar per capita, R$ de jul/2024 |
 
-Todos os valores são **estimativas ponderadas pelo peso amostral**, só com domicílios do DF.
-Exemplos de relatórios gerados estão em [`exemplos/`](exemplos/).
+Descrição completa de cada coluna e código: abas `moradores` e `domicilios` do dicionário.
 
-## Estrutura
+## Códigos das RAs (`localidade`, aba `anexo_1`)
 
-```
-.
-├── main.py                  ← o programa (6 partes comentadas)
-├── requirements.txt
-├── dados/
-│   ├── README.md            ← arquivos, códigos das RAs, armadilhas dos dados
-│   ├── moradores.csv
-│   ├── domicilios.csv
-│   └── dicionario_de_variaveis_pdada_2024_público.xlsx
-├── exemplos/                ← PDFs gerados pelo programa
-└── docs/
-    ├── ESPECIFICACAO.md     ← o que o professor pediu + checklist
-    ├── EXPLICACAO_DO_CODIGO.md ← como o código funciona, perguntas prováveis, roteiro
-    ├── TEMAS.md             ← temas, colunas e valores de referência
-    ├── GUIA_PANDAS_PDAD.md  ← resumo do guia de pandas do professor
-    └── originais/           ← transcrição do áudio e PDF do professor
-```
-
-## Status
-
-- [x] Organização da pasta e documentação
-- [x] 5 temas definidos e validados nos dados
-- [x] Menu, seleção de tema e seleção de RAs (**bônus: N RAs**)
-- [x] Cálculos ponderados por tema
-- [x] Geração do PDF (cabeçalho + gráfico + legenda)
-- [x] Testes com entradas inválidas, 2, 4, 6, 8 e 35 RAs
-- [ ] Rodar no próprio computador (conferir data/hora local no PDF)
-- [ ] Subir no GitHub
-- [ ] Preparar a apresentação (roteiro em `docs/EXPLICACAO_DO_CODIGO.md`)
-
-## Dados
-
-PDAD 2024 — IPEDF ([pdad.ipe.df.gov.br](https://pdad.ipe.df.gov.br)), microdados
-públicos. Detalhes em [`dados/README.md`](dados/README.md).
+| Código | RA | Código | RA |
+|---|---|---|---|
+| 5301 | Plano Piloto | 5319 | Candangolândia |
+| 5302 | Gama | 5320 | Águas Claras |
+| 5303 | Taguatinga | 5321 | Riacho Fundo II |
+| 5304 | Brazlândia | 5322 | Sudoeste e Octogonal |
+| 5305 | Sobradinho | 5323 | Varjão |
+| 5306 | Planaltina | 5324 | Park Way |
+| 5307 | Paranoá | 5325 | SCIA (Estrutural) |
+| 5308 | Núcleo Bandeirante | 5326 | Sobradinho II |
+| 5309 | Ceilândia | 5327 | Jardim Botânico |
+| 5310 | Guará | 5328 | Itapoã |
+| 5311 | Cruzeiro | 5329 | SIA |
+| 5312 | Samambaia | 5330 | Vicente Pires |
+| 5313 | Santa Maria | 5331 | Fercal |
+| 5314 | São Sebastião | 5332 | Sol Nascente / Pôr do Sol |
+| 5315 | Recanto das Emas | 5333 | Arniqueira |
+| 5316 | Lago Sul | 5334 | Arapoanga |
+| 5317 | Riacho Fundo | 5335 | Água Quente |
+| 5318 | Lago Norte | 5336 | Área Rural |
