@@ -7,23 +7,6 @@ Programa em Python, com menu em texto, que compara **regiões administrativas
 (RAs) do Distrito Federal** em um tema da **PDAD 2024** e gera um **relatório em
 PDF** com gráfico de barras.
 
-> 📅 **Apresentação oral: segunda, 14/12/2026.**
-
-## Como rodar
-
-```bash
-cd ~/Downloads/"Trabalho final python apc"   # pasta do projeto
-python3 -m venv .venv                       # só na primeira vez
-source .venv/bin/activate
-pip install -r requirements.txt             # só na primeira vez
-python3 main.py
-```
-
-Nas próximas vezes, basta `cd` até a pasta, `source .venv/bin/activate` e `python3 main.py`.
-(No Windows, ative com `.venv\Scripts\activate` e use `python` no lugar de `python3`.)
-
-Requisitos: Python 3.10+, `pandas` e `matplotlib` (`openpyxl` só para abrir o dicionário de variáveis).
-
 ## Como usar
 
 ```
