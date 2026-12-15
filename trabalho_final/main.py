@@ -44,8 +44,6 @@ TEMAS = [
     "Domicílios ligados à rede de esgoto",
 ]
 
-# As 10 RAs que o usuário pode escolher.
-
 NOMES_RAS = [
     "Plano Piloto",
     "Águas Claras",
@@ -88,10 +86,10 @@ def calcular_plano_de_saude(codigo):
     # 1. pega só as pessoas dessa RA
     pessoas = moradores[moradores["localidade"] == codigo]
 
-    # 2. tira quem não respondeu
+    # 2. tirar nulos
     pessoas = pessoas[pessoas["G05"] != 88888]
 
-    # 3. separa quem tem plano de saúde (resposta 1)
+    # 3. separar os casos positivos
     com_plano = pessoas[pessoas["G05"] == 1]
 
     # 4. porcentagem: peso de quem tem plano dividido pelo peso de todos
@@ -100,16 +98,12 @@ def calcular_plano_de_saude(codigo):
 
 
 def calcular_ensino_superior(codigo):
-    # 1. pega só as pessoas dessa RA
     pessoas = moradores[moradores["localidade"] == codigo]
 
-    # 2. só adultos com 25 anos ou mais
     pessoas = pessoas[pessoas["idade_calculada"] >= 25]
 
-    # 3. tira quem está sem classificação (código 8)
     pessoas = pessoas[pessoas["escolaridade"] != 8]
 
-    # 4. separa quem tem ensino superior completo (código 7)
     com_superior = pessoas[pessoas["escolaridade"] == 7]
 
     # 5. porcentagem: peso de quem tem superior dividido pelo peso de todos
@@ -118,14 +112,11 @@ def calcular_ensino_superior(codigo):
 
 
 def calcular_tempo_trabalho(codigo):
-    # 1. pega só as pessoas dessa RA
     pessoas = moradores[moradores["localidade"] == codigo]
 
-    # 2. tira quem não trabalha (99999) e quem não respondeu (88888)
     pessoas = pessoas[pessoas["I10"] != 88888]
     pessoas = pessoas[pessoas["I10"] != 99999]
 
-    # 3. separa quem leva mais de 1 hora (respostas 5, 6, 7, 8 e 9)
     mais_de_1_hora = pessoas[pessoas["I10"] >= 5]
 
     # 4. porcentagem: peso de quem leva mais de 1h dividido pelo peso de todos
@@ -134,13 +125,10 @@ def calcular_tempo_trabalho(codigo):
 
 
 def calcular_esgoto(codigo):
-    # 1. pega só as casas dessa RA
     casas = domicilios[domicilios["localidade"] == codigo]
 
-    # 2. tira as casas que não responderam
     casas = casas[casas["B14"] != 88888]
 
-    # 3. separa as casas ligadas à rede de esgoto (resposta 1)
     com_esgoto = casas[casas["B14"] == 1]
 
     # 4. porcentagem: peso das casas com esgoto dividido pelo peso de todas
@@ -163,9 +151,9 @@ def calcular(tema, codigo):
 
 
 def formatar(tema, valor):
-    # renda aparece em reais; os outros temas aparecem em porcentagem
+    # renda -> reais; resto -> porcentagem
     if tema == 1:
-        texto = "R$ " + str(int(valor))      # int() tira os centavos
+        texto = "R$ " + str(int(valor))      
     else:
         texto = str(round(valor, 1)) + "%"
     return texto
@@ -176,7 +164,7 @@ def formatar(tema, valor):
 # --------------------------------------------------------------
 
 def ler_numero(pergunta, minimo, maximo):
-    # repete a pergunta até a pessoa digitar um número válido
+    # garante q recebemos um numero válido
     while True:
         resposta = input(pergunta)
         if resposta.isdigit():
@@ -203,11 +191,11 @@ def escolher_ras():
     for i in range(len(NOMES_RAS)):
         print(i + 1, "-", NOMES_RAS[i])
 
-    # primeiro pergunta quantas RAs a pessoa quer (mínimo 2)
+    # primeiro pergunta qtas RAs a pessoa quer (mín. 2)
     quantidade = ler_numero("Quantas RAs você quer comparar? ", 2, len(NOMES_RAS))
 
     # depois pede uma RA de cada vez
-    escolhidas = []   # aqui ficam as posições das RAs escolhidas
+    escolhidas = []   #posições das RAs escolhidas
     while len(escolhidas) < quantidade:
         numero = ler_numero("Número da RA: ", 1, len(NOMES_RAS))
         posicao = numero - 1
@@ -227,7 +215,7 @@ def escolher_ras():
 def gerar_relatorio(tema, escolhidas):
     nome_tema = TEMAS[tema - 1]
 
-    # 1. calcula o valor de cada RA escolhida
+    # 1. cálculo do valor de cada RA escolhida
     nomes = []
     valores = []
     print()
@@ -257,28 +245,28 @@ def gerar_relatorio(tema, escolhidas):
     # 5. gráfico de barras
     plt.bar(nomes, valores)
     plt.title(nome_tema)
-    plt.xticks(rotation=45, ha="right")   # inclina os nomes das RAs para caber
-    plt.ylim(0, max(valores) * 1.15)      # deixa um espaço em cima das barras
+    plt.xticks(rotation=45, ha="right")  
+    plt.ylim(0, max(valores) * 1.15)      
 
     # 6. escreve o valor em cima de cada barra
     for i in range(len(valores)):
         plt.text(i, valores[i], formatar(tema, valores[i]), ha="center", va="bottom",
                  fontsize=8)
 
-    # 7. deixa espaço em cima para o cabeçalho e embaixo para a legenda
+    # 7. espaço em cima para o cabeçalho e embaixo para a legenda
     plt.subplots_adjust(top=0.78, bottom=0.35)
 
     # 8. legenda embaixo do gráfico
     legenda = "Gráfico 1. " + nome_tema + ": comparação entre RAs do Distrito Federal."
     plt.figtext(0.5, 0.2, legenda, ha="center")
 
-    # 9. monta o nome do arquivo: tema + RAs + data
+    # 9. monta o nome do pdf q será exportado
     nome_arquivo = "relatorio_comparativo_" + nome_tema
     for nome in nomes:
         nome_arquivo = nome_arquivo + "_" + nome
     nome_arquivo = nome_arquivo + "_" + data_arquivo + ".pdf"
     nome_arquivo = nome_arquivo.replace(" ", "_")   # troca espaço por _
-    nome_arquivo = nome_arquivo.lower()             # tudo em minúsculo
+    nome_arquivo = nome_arquivo.lower()             # tudo em minúsculo por padrão
 
     # 10. salva o PDF na pasta atual
     plt.savefig(nome_arquivo)
@@ -290,8 +278,8 @@ def gerar_relatorio(tema, escolhidas):
 # --------------------------------------------------------------
 # PARTE 7 - MENU PRINCIPAL
 # --------------------------------------------------------------
-tema = 0           # 0 quer dizer que nenhum tema foi escolhido ainda
-escolhidas = []    # lista vazia quer dizer que nenhuma RA foi escolhida ainda
+tema = 0      
+escolhidas = []   
 
 while True:
     print()
@@ -317,5 +305,5 @@ while True:
             gerar_relatorio(tema, escolhidas)
 
     else:
-        print("Obrigada por usar o Sistema!! Até mais :)")
+        print("Obrigada!! Até mais :)")
         break
