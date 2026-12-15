@@ -67,14 +67,12 @@ CODIGOS_RAS = [5301, 5320, 5305, 5303, 5309, 5310, 5317, 5306, 5316, 5318]
 # códigos 88888 e 99999 -> "não sabe" e "não se aplica"
 
 def calcular_renda(codigo):
-    # 1. pega só as casas dessa RA
     casas = domicilios[domicilios["localidade"] == codigo]
 
-    # 2. tira as casas que não informaram a renda
     casas = casas[casas["renda_domiciliar_pc_r"] != 88888]
     casas = casas[casas["renda_domiciliar_pc_r"] != 99999]
 
-    # 3. média ponderada: soma de (renda x peso) dividida pela soma dos pesos
+    # 3. média ponderada
     renda_vezes_peso = casas["renda_domiciliar_pc_r"] * casas["peso_dom"]
     soma_renda_vezes_peso = renda_vezes_peso.sum()
     soma_pesos = casas["peso_dom"].sum()
