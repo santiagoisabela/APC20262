@@ -1,6 +1,6 @@
 # ==============================================================
 #  SISTEMA COMPARATIVO DA PDAD 2024
-#  Trabalho final de APC - UnB
+#  Trabalho final de APC UnB, prof Jorge
 #  Isabela Mundim Santiago/ dezembro 2026
 #
 #  o programa tem como objetivo comparar Regiões Administrativas (RAs) do DF em um
