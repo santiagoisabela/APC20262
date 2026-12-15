@@ -281,7 +281,7 @@ escolhidas = []
 
 while True:
     print()
-    print("===== Sistema Comparativo da PDAD 2024 =====")
+    print("===== Sistema Comparativo da PDAD 2024 - Por Isabela Santiago =====")
     print("1 - Selecionar tema")
     print("2 - Selecionar regiões administrativas")
     print("3 - Gerar relatório")
