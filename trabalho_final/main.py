@@ -11,6 +11,7 @@
 # --------------------------------------------------------------
 # PARTE 1 - BIBLIOTECAS
 # --------------------------------------------------------------
+import os
 from datetime import datetime
 import pandas as pd
 import matplotlib
@@ -21,12 +22,18 @@ import matplotlib.pyplot as plt
 # PARTE 2 - LEITURA DOS DADOS DA PDAD
 # --------------------------------------------------------------
 
+# entra na pasta onde está este main.py (igual ao "cd" no Terminal),
+# para o programa achar os arquivos de dados de qualquer lugar
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+# o moradores.csv está compactado em .zip porque o GitHub não aceita
+# arquivos grandes pelo site; o pandas lê o .zip direto
 print("Carregando os dados da PDAD 2024...")
 
-moradores = pd.read_csv("dados/moradores.csv", sep=";", decimal=",",
+moradores = pd.read_csv("moradores.zip", sep=";", decimal=",",
                         encoding="utf-8-sig", low_memory=False)
 
-domicilios = pd.read_csv("dados/domicilios.csv", sep=";", decimal=",",
+domicilios = pd.read_csv("domicilios.csv", sep=";", decimal=",",
                          encoding="utf-8-sig", low_memory=False)
 
 print("Dados carregados!")
@@ -281,7 +288,7 @@ escolhidas = []
 
 while True:
     print()
-    print("===== Sistema Comparativo da PDAD 2024 - Por Isabela Santiago =====")
+    print("===== Sistema Comparativo da PDAD 2024 =====")
     print("1 - Selecionar tema")
     print("2 - Selecionar regiões administrativas")
     print("3 - Gerar relatório")
